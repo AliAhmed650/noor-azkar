@@ -241,6 +241,22 @@ body.has-player{padding-bottom:150px}
 .player #pl-play{background:#3cc585;color:#06150d;border-color:#3cc585;width:46px;height:46px;font-size:1.1rem;padding:0}
 .player .seek{display:flex;align-items:center;gap:8px;direction:ltr;font-size:.8rem;font-variant-numeric:tabular-nums}
 .player input[type=range]{flex:1;accent-color:#3cc585;min-width:0}
+/* hifz + hadith + alert */
+.hifz{border:1px solid var(--accent);background:var(--surface);border-radius:16px;padding:12px 14px;margin-block:12px;display:grid;gap:10px}
+.hzrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.9rem;color:var(--muted)}
+.hifz select{font:inherit;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+#qbody .hz-hidden{color:transparent;text-shadow:0 0 14px var(--ink)}
+#qbody .hz-hidden .num{text-shadow:0 0 12px var(--gold);color:transparent}
+#qbody .hz-hidden .tf{filter:blur(6px);color:var(--ink);text-shadow:none}
+#qbody .hz-hidden:hover,#qbody .hz-hidden:active{color:inherit;text-shadow:none}
+#qbody .hz-hidden:hover .num,#qbody .hz-hidden:active .num{color:var(--gold);text-shadow:none}
+#qbody .hz-hidden:hover .tf,#qbody .hz-hidden:active .tf{filter:none}
+#qbody .hz-now{outline:2px solid var(--gold);outline-offset:2px}
+.hg{font-size:.85rem;color:var(--gold);font-weight:600;margin-top:4px}
+.hmore{justify-self:center;align-self:center}
+.alert{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;margin-top:16px}
+.alert h2{font-family:var(--f-display);font-size:1.25rem;margin:0}
+.alert .tools{margin-block:10px}
 /* wird */
 .wird{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;margin-block:12px;display:grid;gap:8px}
 .wird h2{font-family:var(--f-display);font-size:1.25rem;margin:0}
@@ -337,6 +353,8 @@ body.has-player{padding-bottom:150px}
       </div>
       <div class="sh"><h2 id="qtitle"></h2><div class="sm" id="qsub"></div></div>
       <div class="tools"><button class="chip" type="button" id="qlisten">استمع إلى التلاوة</button><button class="chip" type="button" id="qdl">حمّل للاستماع بدون إنترنت</button><span class="status" id="qaudio" aria-live="polite"></span></div>
+      <div class="tools"><button class="chip" type="button" id="qhifz" aria-pressed="false">وضع الحفظ</button></div>
+      <div class="hifz" id="hifz" hidden></div>
       <div class="tools"><span class="status" id="qmark" aria-live="polite">اضغط على أي آية لحفظ علامة القراءة.</span></div>
       <div class="acts" id="qacts" hidden></div>
       <div id="qbody"></div>
@@ -364,12 +382,14 @@ body.has-player{padding-bottom:150px}
   <!-- الحديث -->
   <section class="view" id="v-hadith" hidden>
     <h1>الحديث الشريف</h1>
-    <p class="lede">الأربعون النووية، والأحاديث القدسية.</p>
+    <p class="lede">الأربعون النووية، والأحاديث القدسية، والكتب الستة وموطأ مالك.</p>
     <div class="tools">
       <button class="chip" type="button" data-go="hadith-nawawi" id="hb-nawawi">الأربعون النووية</button>
       <button class="chip" type="button" data-go="hadith-qudsi" id="hb-qudsi">الأحاديث القدسية</button>
-      <input class="field" id="hfilter" type="search" placeholder="ابحث داخل الأحاديث" aria-label="ابحث داخل الأحاديث">
     </div>
+    <div class="tools" id="hbooks" role="group" aria-label="كتب الحديث"></div>
+    <div id="hbook" hidden></div>
+    <div class="tools"><input class="field" id="hfilter" type="search" placeholder="ابحث داخل الأحاديث" aria-label="ابحث داخل الأحاديث"></div>
     <div class="status" id="hstatus" aria-live="polite"></div>
     <div class="hlist" id="hlist"></div>
   </section>
@@ -393,6 +413,18 @@ body.has-player{padding-bottom:150px}
     <div class="pmeta" id="pdate"></div>
     <div class="pt" id="pt"></div>
     <div class="pmeta" id="pinfo"></div>
+    <section class="alert" aria-labelledby="al-h">
+      <h2 id="al-h">تنبيه الأذان</h2>
+      <div class="tools">
+        <button class="chip" type="button" id="al-toggle" aria-pressed="false">فعّل تنبيه الأذان</button>
+        <button class="chip" type="button" id="al-test">جرّب التنبيه</button>
+        <button class="chip" type="button" id="al-stop" hidden>أوقف الصوت</button>
+        <button class="chip" type="button" id="al-ics">أضف المواقيت إلى تقويم الهاتف</button>
+      </div>
+      <div class="tools"><label class="status">صوت أذان من جهازك (اختياري) <input type="file" id="al-file" accept="audio/*"></label><button class="chip" type="button" id="al-reset" hidden>النغمة الافتراضية</button></div>
+      <div class="status" id="al-status" aria-live="polite"></div>
+      <div class="pmeta">التنبيه من الموقع يعمل ما دام مفتوحًا (ولو في الخلفية)، وقد يوقفه الهاتف لتوفير البطارية. للتنبيه والموقع مغلق أضف المواقيت إلى التقويم.</div>
+    </section>
   </section>
 
   <!-- التطبيق -->
@@ -440,7 +472,7 @@ body.has-player{padding-bottom:150px}
     </div>
   </section>
 
-  <footer>أذكار نور · من تطبيق «نور: القرآن والأذكار» · نص المصحف من مشروع quran-json، والتفسير الميسر من مجمع الملك فهد، والأحاديث من مشروع hadith-api</footer>
+  <footer>أذكار نور · من تطبيق «نور: القرآن والأذكار» · نص المصحف من مشروع quran-json، والتفسير الميسر من مجمع الملك فهد، والأحاديث من مشروعي hadith-api و hadith-json، وتلاوة الآيات من everyayah.com</footer>
 </main>
 
 <div class="player" id="player" hidden role="region" aria-label="مشغّل التلاوة">
@@ -461,6 +493,9 @@ body.has-player{padding-bottom:150px}
 <script src="adhan.umd.min.js"></script>
 <script src="azkar-data.js"></script>
 <script src="audio.js"></script>
+<script src="hifz.js"></script>
+<script src="hadith.js"></script>
+<script src="adhan-alert.js"></script>
 <script>
 (function(){
   'use strict';
@@ -531,10 +566,11 @@ body.has-player{padding-bottom:150px}
     });
     if(prayerTimer){clearInterval(prayerTimer); prayerTimer = null}
     if(window.NoorAudio) NoorAudio.readerLeave();
+    if(window.NoorHifz) NoorHifz.stop();
     if(v === 'azkar') showAzkar(p[1] || 'morning');
     else if(v === 'quran') showQuran(p[1], p[2]);
     else if(v === 'listen'){if(window.NoorAudio) NoorAudio.show()}
-    else if(v === 'hadith') showHadith(p[1] || 'nawawi');
+    else if(v === 'hadith') NoorHadith.show(p[1] || 'nawawi', p[2]);
     else if(v === 'names') showNames();
     else if(v === 'prayer') showPrayer();
     if(!keepScroll && !(v === 'quran' && p[2])) window.scrollTo(0,0);
@@ -797,6 +833,7 @@ body.has-player{padding-bottom:150px}
         html += '</div>';
       }
       body.innerHTML = html;
+      if(window.NoorHifz) NoorHifz.surah(n, s.v.length);
       $('qprev').hidden = n === 1; $('qnext').hidden = n === 114;
       $('qprev').onclick = function(){go('quran-' + (n - 1))};
       $('qnext').onclick = function(){go('quran-' + (n + 1))};
@@ -820,26 +857,6 @@ body.has-player{padding-bottom:150px}
   });
   $('qplus').addEventListener('click', function(){qs.size = Math.min(52, qs.size + 3); store('noor-qsize', qs.size); applySize()});
   $('qminus').addEventListener('click', function(){qs.size = Math.max(20, qs.size - 3); store('noor-qsize', qs.size); applySize()});
-
-  /* ---------- الحديث ---------- */
-  var HNAME = {nawawi:'الأربعون النووية', qudsi:'الأحاديث القدسية'};
-  function showHadith(kind){
-    if(!HNAME[kind]) kind = 'nawawi';
-    ['nawawi','qudsi'].forEach(function(k){$('hb-' + k).setAttribute('aria-pressed', String(k === kind))});
-    var list = $('hlist'); list.innerHTML = ''; $('hstatus').textContent = 'جاري التحميل...';
-    loadData(kind).then(function(H){
-      var draw = function(){
-        var f = norm($('hfilter').value), html = '', c = 0;
-        H.forEach(function(t,i){
-          if(f && norm(t).indexOf(f) < 0) return; c++;
-          html += '<article class="hc"><div class="hn">' + AR(i + 1) + '</div><div class="ht">' + esc(t) + '</div></article>';
-        });
-        list.innerHTML = html || '<div class="err">لا نتائج.</div>';
-        $('hstatus').textContent = HNAME[kind] + ': ' + AR(c) + ' من ' + AR(H.length) + ' حديثًا';
-      };
-      $('hfilter').oninput = draw; draw();
-    }).catch(function(){$('hstatus').textContent = ''; errBox(list)});
-  }
 
   /* ---------- الأسماء الحسنى ---------- */
   var NAMES = 'الرَّحْمَنُ|الرَّحِيمُ|الْمَلِكُ|الْقُدُّوسُ|السَّلَامُ|الْمُؤْمِنُ|الْمُهَيْمِنُ|الْعَزِيزُ|الْجَبَّارُ|الْمُتَكَبِّرُ|الْخَالِقُ|الْبَارِئُ|الْمُصَوِّرُ|الْغَفَّارُ|الْقَهَّارُ|الْوَهَّابُ|الرَّزَّاقُ|الْفَتَّاحُ|الْعَلِيمُ|الْقَابِضُ|الْبَاسِطُ|الْخَافِضُ|الرَّافِعُ|الْمُعِزُّ|الْمُذِلُّ|السَّمِيعُ|الْبَصِيرُ|الْحَكَمُ|الْعَدْلُ|اللَّطِيفُ|الْخَبِيرُ|الْحَلِيمُ|الْعَظِيمُ|الْغَفُورُ|الشَّكُورُ|الْعَلِيُّ|الْكَبِيرُ|الْحَفِيظُ|الْمُقِيتُ|الْحَسِيبُ|الْجَلِيلُ|الْكَرِيمُ|الرَّقِيبُ|الْمُجِيبُ|الْوَاسِعُ|الْحَكِيمُ|الْوَدُودُ|الْمَجِيدُ|الْبَاعِثُ|الشَّهِيدُ|الْحَقُّ|الْوَكِيلُ|الْقَوِيُّ|الْمَتِينُ|الْوَلِيُّ|الْحَمِيدُ|الْمُحْصِي|الْمُبْدِئُ|الْمُعِيدُ|الْمُحْيِي|الْمُمِيتُ|الْحَيُّ|الْقَيُّومُ|الْوَاجِدُ|الْمَاجِدُ|الْوَاحِدُ|الْأَحَدُ|الصَّمَدُ|الْقَادِرُ|الْمُقْتَدِرُ|الْمُقَدِّمُ|الْمُؤَخِّرُ|الْأَوَّلُ|الْآخِرُ|الظَّاهِرُ|الْبَاطِنُ|الْوَالِي|الْمُتَعَالِي|الْبَرُّ|التَّوَّابُ|الْمُنْتَقِمُ|الْعَفُوُّ|الرَّءُوفُ|مَالِكُ الْمُلْكِ|ذُو الْجَلَالِ وَالْإِكْرَامِ|الْمُقْسِطُ|الْجَامِعُ|الْغَنِيُّ|الْمُغْنِي|الْمَانِعُ|الضَّارُّ|النَّافِعُ|النُّورُ|الْهَادِي|الْبَدِيعُ|الْبَاقِي|الْوَارِثُ|الرَّشِيدُ|الصَّبُورُ'.split('|');
@@ -926,12 +943,22 @@ body.has-player{padding-bottom:150px}
     if(now - pt.fajr > 24 * 3600 * 1000) drawPrayer();
   }
 
+  /* مواقيت يوم معيّن للمدينة المختارة (يستخدمها تنبيه الأذان) */
+  function prayersFor(date){
+    var c = CITIES[fetchStore('noor-city', 0)] || CITIES[0];
+    return {city:c[0], times:new adhan.PrayerTimes(new adhan.Coordinates(c[1], c[2]), dayInTz(date, c[3]), adhan.CalculationMethod[c[4]]())};
+  }
+
   /* ---------- البداية ---------- */
-  window.NoorApp = {loadData:loadData, AR:AR, esc:esc, norm:norm, store:store, fetchStore:fetchStore};
+  window.NoorApp = {loadData:loadData, AR:AR, esc:esc, norm:norm, store:store, fetchStore:fetchStore, prayersFor:prayersFor};
+  NoorHadith.init(window.NoorApp);
+  if(window.NoorHifz) NoorHifz.init(window.NoorApp);
+  if(window.NoorAlert) NoorAlert.init(window.NoorApp);
   if(window.NoorAudio) NoorAudio.init(window.NoorApp);
   var h = (location.hash || '').slice(1);
   cur = h && VIEWS.indexOf(h.split('-')[0]) >= 0 ? h : 'azkar-morning';
   render(true);
+  window.addEventListener('hashchange', function(){var x = location.hash.slice(1); if(x && x !== cur && VIEWS.indexOf(x.split('-')[0]) >= 0){cur = x; render()}});
   if('serviceWorker' in navigator && window.isSecureContext){
     window.addEventListener('load', function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
   }

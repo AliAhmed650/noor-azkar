@@ -218,6 +218,7 @@
   }
   function wirePlayer(){
     var seeking = false;
+    audio.addEventListener('play', function(){if(window.NoorHifz) NoorHifz.stop()});
     audio.addEventListener('play', function(){$('pl-play').textContent = '❚❚'; $('pl-play').setAttribute('aria-label', 'إيقاف مؤقت'); if('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'});
     audio.addEventListener('pause', function(){$('pl-play').textContent = '▶'; $('pl-play').setAttribute('aria-label', 'تشغيل'); if('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'});
     audio.addEventListener('loadedmetadata', function(){audio.playbackRate = SPEEDS[st.speedI]; $('pl-dur').textContent = arS(fmt(audio.duration)); $('pl-seek').max = Math.floor(audio.duration) || 0; posState()});
@@ -390,6 +391,7 @@
   window.NoorAudio = {
     init: function(a){app = a; wirePlayer()},
     show: show,
+    pause: function(){audio.pause()},
     readerInit: readerInit,
     readerLeave: function(){st.readerN = 0}
   };

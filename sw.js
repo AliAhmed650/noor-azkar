@@ -2,12 +2,14 @@
    - يخزّن واجهة الموقع والبيانات للعمل بدون إنترنت.
    - يقدّم الملفات الصوتية المحمّلة من ذاكرة الجهاز مع دعم التقديم والتأخير (Range). */
 'use strict';
-var VER = 'v1';
+var VER = 'v2';
 var SHELL = 'noor-shell-' + VER;
 var FONTS = 'noor-fonts-v1';
+var HADITH = 'noor-hadith-v1';
+var ADHAN = 'noor-adhan-v1';
 var AUDIO = 'noor-audio-v1'; /* لا يُحذف عند تحديث الإصدار كي لا تضيع التحميلات */
 var PRECACHE = [
-  './', 'index.html', 'audio.js', 'adhan.umd.min.js', 'azkar-data.js', 'manifest.webmanifest',
+  './', 'index.html', 'audio.js', 'hifz.js', 'hadith.js', 'adhan-alert.js', 'data/hadith/index.js', 'adhan.umd.min.js', 'azkar-data.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png',
   'data/quran.js', 'data/nawawi.js', 'data/qudsi.js'
 ];
@@ -19,9 +21,16 @@ self.addEventListener('install', function(e){
 self.addEventListener('activate', function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
-      return Promise.all(keys.filter(function(k){return k !== SHELL && k !== FONTS && k !== AUDIO}).map(function(k){return caches.delete(k)}));
+      return Promise.all(keys.filter(function(k){return [SHELL, FONTS, AUDIO, HADITH, ADHAN].indexOf(k) < 0}).map(function(k){return caches.delete(k)}));
     }).then(function(){return self.clients.claim()})
   );
+});
+
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window'}).then(function(list){
+    return list.length ? list[0].focus() : self.clients.openWindow('./#prayer');
+  }));
 });
 
 self.addEventListener('message', function(e){
@@ -77,7 +86,8 @@ self.addEventListener('fetch', function(e){
       e.respondWith(swr(SHELL, new Request(new URL('index.html', self.registration.scope).href), e));
       return;
     }
-    e.respondWith(swr(SHELL, req, e));
+    var big = url.pathname.indexOf('/data/hadith/') >= 0 && !/index\.js$/.test(url.pathname);
+    e.respondWith(swr(big ? HADITH : SHELL, req, e));
     return;
   }
   if(url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'){
