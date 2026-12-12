@@ -2,7 +2,7 @@
    - يخزّن واجهة الموقع والبيانات للعمل بدون إنترنت.
    - يقدّم الملفات الصوتية المحمّلة من ذاكرة الجهاز مع دعم التقديم والتأخير (Range). */
 'use strict';
-var VER = 'v2';
+var VER = 'v3';
 var SHELL = 'noor-shell-' + VER;
 var FONTS = 'noor-fonts-v1';
 var HADITH = 'noor-hadith-v1';

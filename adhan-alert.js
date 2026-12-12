@@ -82,6 +82,19 @@
     });
   }
 
+  function saveSound(f){
+    var isAudio = /^audio\//.test(f.type) || /\.(mp3|m4a|aac|ogg|opus|wav|flac|amr)$/i.test(f.name);
+    if(!isAudio){status('هذا الملف ليس ملفًا صوتيًا. اختر ملف MP3.'); return}
+    if(!window.caches){status('متصفحك لا يدعم حفظ الملف. افتح الموقع في Chrome.'); return}
+    status('جاري الحفظ...');
+    var type = /^audio\//.test(f.type) ? f.type : 'audio/mpeg';
+    /* نقرأ الملف أولًا: ملفات Drive وما شابهها قد لا تكون قابلة للقراءة مباشرة */
+    f.arrayBuffer().then(function(buf){
+      return caches.open(CACHE).then(function(c){return c.put(customKey(), new Response(buf, {headers:{'Content-Type':type}}))});
+    }).then(function(){status('تم حفظ «' + f.name + '». اضغط «جرّب التنبيه» لسماعه.'); draw()})
+      .catch(function(){status('تعذر حفظ الملف. انقله إلى ذاكرة الهاتف ثم اختره مرة أخرى.')});
+  }
+
   function stamp(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
   function exportIcs(){
     var lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//noor-azkar//adhan//AR','CALSCALE:GREGORIAN'];
@@ -113,9 +126,10 @@
       $('al-stop').addEventListener('click', function(){if(player) player.pause(); this.hidden = true});
       $('al-ics').addEventListener('click', exportIcs);
       $('al-file').addEventListener('change', function(){
-        var f = this.files[0]; if(!f || !window.caches) return;
-        caches.open(CACHE).then(function(c){return c.put(customKey(), new Response(f, {headers:{'Content-Type':f.type || 'audio/mpeg'}}))})
-          .then(function(){status('حُفظ صوت الأذان الذي اخترته.'); draw()}).catch(function(){status('تعذر حفظ الملف.')});
+        var input = this, f = input.files[0];
+        if(!f) return;
+        saveSound(f);
+        input.value = '';        /* ليمكن اختيار الملف نفسه مرة أخرى */
       });
       $('al-reset').addEventListener('click', function(){
         caches.open(CACHE).then(function(c){return c.delete(customKey())}).then(function(){status('عاد التنبيه إلى النغمة الافتراضية.'); draw()});
